@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from "react";
+import emailjs from "@emailjs/browser";
+import { BUSINESS } from "./config/business.js";
+import Recaptcha from "./components/Recaptcha.jsx";
 import { motion, AnimatePresence, useInView } from "framer-motion";
-
 import {
-  Globe, FileText, QrCode, Palette, Monitor, FileBadge, Zap ,
-  Smartphone ,Award ,MessageCircle ,MapPin ,Mail ,Phone, 
-  ChevronDown ,ChevronRight ,ArrowRight ,Check ,Star ,Menu ,X ,
-  Clock ,Users ,Target ,Layers ,Shield ,Headphones,
-  Send ,ExternalLink ,Building2 ,Briefcase ,ShoppingBag ,
-  UtensilsCrossed, Cpu ,TrendingUp 
+  Globe, FileText, QrCode, Palette, Monitor, FileBadge,
+  Zap, Smartphone, Award, MessageCircle, MapPin, Mail, Phone,
+  ChevronDown, ChevronRight, ArrowRight, Check, Star,
+  Menu, X, Clock, Users, Target, Layers, Shield, Headphones,
+  Send, ExternalLink, Building2, Briefcase, ShoppingBag,
+  UtensilsCrossed, Cpu, TrendingUp
 } from "lucide-react";
 
 /* ─── BRAND TOKENS ─────────────────────────────────────── */
@@ -36,8 +38,63 @@ const GRAD_GLOW  = `radial-gradient(ellipse 60% 50% at 50% 0%,rgba(123,63,228,.0
 /* ─── GLOBAL CSS ─────────────────────────────────────────── */
 const GlobalStyle = () => (
   <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
     *{margin:0;padding:0;box-sizing:border-box;}
     html{scroll-behavior:smooth;}
+
+    /* Contact and quote form responsive layout — one source of truth. */
+    .contact-grid > *,
+    .form-row > *,
+    .quote-form-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .quote-form-card input,
+    .quote-form-card select,
+    .quote-form-card textarea {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .contact-card-copy {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+      .contact-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 2rem !important;
+      }
+
+      .quote-form-card {
+        padding: 1.25rem !important;
+        overflow: visible !important;
+      }
+
+      .contact-whatsapp-float {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .quote-form-card {
+        padding: 1rem !important;
+      }
+
+      .quote-form-card input,
+      .quote-form-card select,
+      .quote-form-card textarea {
+        font-size: 16px !important;
+      }
+    }
     body{background:${B.black};color:${B.white};font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;}
     ::-webkit-scrollbar{width:4px;}
     ::-webkit-scrollbar-track{background:${B.black};}
@@ -47,6 +104,21 @@ const GlobalStyle = () => (
     input:focus,select:focus,textarea:focus{border-color:${B.purple};}
     select option{background:${B.card};}
     textarea{resize:vertical;min-height:90px;}
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-text-fill-color: ${B.white};
+      -webkit-box-shadow: 0 0 0 1000px ${B.card} inset;
+      caret-color: ${B.white};
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid ${B.purple};
+      outline-offset: 2px;
+    }
   `}</style>
 );
 
@@ -234,8 +306,8 @@ function Footer({ setPage }) {
           <div style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700, fontSize: "1.2rem", background: GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", marginBottom: ".8rem" }}>GG LEGACYX</div>
           <p style={{ fontSize: ".84rem", color: B.muted2, lineHeight: 1.75, maxWidth: 280 }}>Modern Digital Solutions For Growing Businesses. Serving clients across South Africa.</p>
           <div style={{ display: "flex", gap: ".8rem", marginTop: "1.2rem" }}>
-            <a href="https://wa.me/27609525847" target="_blank" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, background: "rgba(37,211,102,.12)", border: "1px solid rgba(37,211,102,.25)", borderRadius: 8, color: "#25D366", textDecoration: "none" }}><MessageCircle size={16} /></a>
-            <a href="mailto:matlousebo11@gmail.com" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, background: "rgba(123,63,228,.12)", border: `1px solid ${B.border}`, borderRadius: 8, color: B.accent, textDecoration: "none" }}><Mail size={16} /></a>
+            <a href={BUSINESS.whatsappUrl} target="_blank" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, background: "rgba(37,211,102,.12)", border: "1px solid rgba(37,211,102,.25)", borderRadius: 8, color: "#25D366", textDecoration: "none" }}><MessageCircle size={16} /></a>
+            <a href={BUSINESS.emailUrl} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, background: "rgba(123,63,228,.12)", border: `1px solid ${B.border}`, borderRadius: 8, color: B.accent, textDecoration: "none" }}><Mail size={16} /></a>
           </div>
         </div>
         <div>
@@ -247,7 +319,7 @@ function Footer({ setPage }) {
         <div>
           <h4 style={{ fontFamily: "'Clash Display',sans-serif", fontSize: ".85rem", fontWeight: 600, background: GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", marginBottom: "1rem", letterSpacing: ".04em" }}>Contact</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: ".7rem" }}>
-            {[{ icon: <Phone size={14} />, t: "071 977 4828" }, { icon: <Mail size={14} />, t: "matlousebo11@gmail.com" }, { icon: <MapPin size={14} />, t: "South Africa (Remote)" }].map(({ icon, t }) => (
+            {[{ icon: <Phone size={14} />, t: BUSINESS.phone }, { icon: <Mail size={14} />, t: BUSINESS.email }, { icon: <MapPin size={14} />, t: BUSINESS.serviceArea }].map(({ icon, t }) => (
               <div key={t} style={{ display: "flex", alignItems: "center", gap: ".5rem", fontSize: ".82rem", color: B.muted2 }}><span style={{ color: B.accent }}>{icon}</span>{t}</div>
             ))}
           </div>
@@ -279,7 +351,7 @@ function Home({ setPage }) {
         <div style={{ position: "relative", zIndex: 2, maxWidth: 700 }}>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}
             style={{ display: "inline-flex", alignItems: "center", gap: ".6rem", background: "rgba(123,63,228,.1)", border: `1px solid rgba(123,63,228,.32)`, borderRadius: 100, padding: ".45rem 1.1rem", fontSize: ".78rem", fontWeight: 700, letterSpacing: ".06em", color: B.accent, marginBottom: "2rem" }}>
-            <motion.span animate={{ scale: [1, 1.3, 1], opacity: [1, .4, 1] }} transition={{ duration: 2, repeat: 3, ease: "easeInOut" }}
+            <motion.span animate={{ scale: [1, 1.3, 1], opacity: [1, .4, 1] }} transition={{ duration: 2, repeat: Infinity }}
               style={{ width: 7, height: 7, borderRadius: "50%", background: GRAD, display: "inline-block" }} />
             South Africa's Premium Digital Partner
           </motion.div>
@@ -297,7 +369,7 @@ function Home({ setPage }) {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, delay: .3 }}
             style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
             <BtnPrimary onClick={() => go("contact")}>Get a Quote <ArrowRight size={16} /></BtnPrimary>
-            <BtnSecondary href="https://wa.me/27719774828"><MessageCircle size={16} /> WhatsApp Us</BtnSecondary>
+            <BtnSecondary href={BUSINESS.whatsappUrl}><MessageCircle size={16} /> WhatsApp Us</BtnSecondary>
           </motion.div>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .5 }}
@@ -310,7 +382,7 @@ function Home({ setPage }) {
         <motion.div initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .9, delay: .4 }}
           style={{ position: "absolute", right: "5%", top: "50%", transform: "translateY(-50%)", display: "flex", flexDirection: "column", gap: "1rem", pointerEvents: "none" }} className="hero-cards">
           {[{ icon: "🌐", t: "Landing Page", sub: "3–5 Days" }, { icon: "📲", t: "QR Branding", sub: "1–2 Days" }, { icon: "💻", t: "Full Website", sub: "7–14 Days" }].map((c, i) => (
-            <motion.div key={c.t} animate={{ y: [0, -8, 0] }} transition={{ duration: 3, delay: i * .7, repeat: 3, ease: "easeInOut" }}
+            <motion.div key={c.t} animate={{ y: [0, -8, 0] }} transition={{ duration: 3, delay: i * .7, repeat: Infinity, ease: "easeInOut" }}
               style={{ background: B.card, border: `1px solid ${B.border}`, borderRadius: 12, padding: ".9rem 1.2rem", display: "flex", alignItems: "center", gap: ".8rem", backdropFilter: "blur(10px)", minWidth: 180 }}>
               <span style={{ fontSize: "1.4rem" }}>{c.icon}</span>
               <div><div style={{ fontFamily: "'Clash Display',sans-serif", fontSize: ".88rem", fontWeight: 600 }}>{c.t}</div><div style={{ fontSize: ".73rem", color: B.accent }}>{c.sub}</div></div>
@@ -624,68 +696,207 @@ function Portfolio({ setPage }) {
   );
 }
 
-/* ─── CONTACT PAGE ──────────────────────────────────────── */
-function Contact() {
-  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "", details: "" });
-  const [sent, setSent] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
-  
-  const handleSubmit = async (e) => {
-    // We must pass the browser click event data to handle the network payload natively
-    if (e && e.preventDefault) e.preventDefault();
-    
-    const formData = new FormData();
-    formData.append("access_key", "2e545b0c-ffe5-4422-a786-c9afc1748308");
-    formData.append("name", form.name);
-    formData.append("business", form.business);
-    formData.append("email", form.email);
-    formData.append("phone", form.phone);
-    formData.append("service", form.service);
-    formData.append("details", form.details);
+/* ─── EMAILJS CONFIG ─────────────────────────────────────────
+   HOW TO SET UP (free, no backend needed):
+   1. Sign up at https://www.emailjs.com
+   2. Add an Email Service (connect your Gmail or any SMTP).
+      Copy the Service ID and paste into EMAILJS_SERVICE_ID below.
+   3. Create an Email Template with these variable names exactly:
+        {{from_name}}  {{from_email}}  {{phone}}
+        {{business}}   {{service}}     {{message}}
+      Set "To Email" in the template to: gglegacyx26@gmail.com
+      Copy the Template ID into EMAILJS_TEMPLATE_ID below.
+   4. Go to Account > API Keys, copy Public Key into EMAILJS_PUBLIC_KEY.
+   Once all three are filled in, real emails arrive in your inbox.
+--------------------------------------------------------------- */
+const EMAILJS_SERVICE_ID  = "service_vnh4k8u";
+const EMAILJS_TEMPLATE_ID = "template_9s24aa7";
+const EMAILJS_PUBLIC_KEY  = "Q5skYMCUbPgboHjy-";
 
+
+
+/* --- CONTACT PAGE --- */
+const EMPTY_FORM = { name: "", business: "", email: "", phone: "", service: "", details: "" };
+
+function FormField({ id, label, required, error, children }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: ".35rem" }}>
+      <label htmlFor={id} style={{ fontSize: ".77rem", fontWeight: 700, color: error ? "#FF6B8A" : B.muted, display: "flex", gap: ".3rem" }}>
+        {label}{required && <span style={{ color: "#FF6B8A" }}>*</span>}
+      </label>
+      {children}
+      <AnimatePresence>
+        {error && (
+          <motion.span id={`${id}-error`} role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            style={{ fontSize: ".72rem", color: "#FF6B8A", fontWeight: 600 }}>
+            {error}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Contact() {
+
+  const [form, setForm]     = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle");
+  const submissionLock = useRef(false);
+  const captchaTokenRef = useRef("");
+  const [captchaError, setCaptchaError] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [openFaq, setOpenFaq] = useState(null);
+
+  const set = (k) => (e) => {
+    setForm(f => ({ ...f, [k]: e.target.value }));
+    setErrors(er => { const next = { ...er }; delete next[k]; return next; });
+    if (status === "error") setStatus("idle");
+  };
+
+  const validate = () => {
+    const e = {};
+
+    const name = form.name.trim();
+    const business = form.business.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+    const details = form.details.trim();
+
+    const validServices = [
+      ...SERVICES.map(s => s.title),
+      "Custom"
+    ];
+
+    if (!name)
+      e.name = "Full name is required.";
+    else if (name.length < 2)
+      e.name = "Please enter at least 2 characters.";
+    else if (name.length > 100)
+      e.name = "Full name must not exceed 100 characters.";
+
+    if (business.length > 150)
+      e.business = "Business name must not exceed 150 characters.";
+
+    if (!email)
+      e.email = "Email address is required.";
+    else if (
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    )
+      e.email = "Please enter a valid email address.";
+
+    if (phone) {
+      const digits = phone.replace(/\D/g, "");
+
+      if (
+        phone.length > 30 ||
+        !/^\+?[\d\s().-]+$/.test(phone) ||
+        digits.length < 7 ||
+        digits.length > 15
+      )
+        e.phone = "Please enter a valid phone number.";
+    }
+
+    if (!validServices.includes(form.service))
+      e.service = "Please select a valid service.";
+
+    if (!details)
+      e.details = "Please tell us a bit about your project.";
+    else if (details.length < 10)
+      e.details = "Please provide at least 10 characters.";
+    else if (details.length > 5000)
+      e.details = "Project details must not exceed 5000 characters.";
+
+    return e;
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (submissionLock.current) return;
+    const e = validate();
+    if (Object.keys(e).length) { setErrors(e); return; }
+
+    if (!captchaTokenRef.current) {
+      setCaptchaError("Please complete the security verification.");
+      return;
+    }
+
+    setErrors({});
+    setCaptchaError("");
+    submissionLock.current = true;
+    setStatus("submitting");
     try {
-      const response = await fetch("https://web3forms.com", {
-        method: "POST",
-        headers: {
-          "Accept": "application/json"
-          // Note: Removing "Content-Type" header fixes the CORS network block!
-        },
-        body: formData
-      });
-      const result = await response.json();
-      if (result.success) {
-        setSent(true);
-        setForm({ name: "", business: "", email: "", phone: "", service: "", details: "" });
-      } else {
-        alert("Submission configuration issue: " + result.message);
-      }
-    } catch (error) {
-      alert("Network processing block. Check your internet connection details.");
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          from_name:  form.name.trim(),
+          from_email: form.email.trim(),
+          phone:      form.phone.trim() || "Not provided",
+          business:   form.business.trim() || "Not provided",
+          service:    form.service,
+          message:    form.details.trim(),
+          "g-recaptcha-response": captchaTokenRef.current,
+        }, { publicKey: EMAILJS_PUBLIC_KEY }
+      );
+      setStatus("success");
+      setForm(EMPTY_FORM);
+      setErrors({});
+    } catch (err) {
+      console.error("EmailJS send failed:", err);
+      setStatus("error");
+    } finally {
+      captchaTokenRef.current = "";
+      setCaptchaResetKey(k => k + 1);
+      submissionLock.current = false;
     }
   };
+
+  const inputStyle = (field) => ({
+    background: B.card,
+    border: `1px solid ${errors[field] ? "#FF6B8A" : B.border}`,
+    borderRadius: 8,
+    padding: ".72rem 1rem",
+    color: B.white,
+    fontFamily: "'Plus Jakarta Sans',sans-serif",
+    fontSize: ".875rem",
+    outline: "none",
+    width: "100%",
+    transition: "border-color .2s",
+  });
+
   return (
     <div>
       <PageHero label="Contact" title={<>Let's Work <GradText>Together</GradText></>} sub="Ready to start your project? Contact GG LegacyX today." />
       <section style={{ padding: "80px 5%" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: "3.5rem", alignItems: "start" }} className="contact-grid">
-          {/* Contact cards */}
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", gap: "3.5rem", alignItems: "start" }} className="contact-grid">
+
+          {/* ── Left column: contact cards + stats ── */}
           <div>
             <FadeUp>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-                {[{ icon: <MessageCircle size={20} />, h: "WhatsApp / Phone", t: "071 977 4828", btn: "Chat on WhatsApp", href: "https://wa.me/27609525847", btnColor: "#25D366" }, { icon: <Mail size={20} />, h: "Email", t: "matlousebo11@gmail.com", btn: "Send Email", href: "mailto:matlousebo11@gmail.com", btnColor: B.purple }, { icon: <MapPin size={20} />, h: "Service Area", t: "Online-based, serving all of South Africa remotely.", btn: null }].map(c => (
+                {[
+                  { icon: <MessageCircle size={20} />, h: "WhatsApp / Phone", t: BUSINESS.phone,           btn: "Chat on WhatsApp", href: BUSINESS.whatsappUrl },
+                  { icon: <Mail size={20} />,           h: "Email",            t: BUSINESS.email,  btn: "Send Email",       href: BUSINESS.emailUrl },
+                  { icon: <MapPin size={20} />,          h: "Service Area",     t: "Online-based, serving all of South Africa remotely.", btn: null },
+                ].map(c => (
                   <div key={c.h} style={{ background: B.card, border: `1px solid ${B.border}`, borderRadius: 12, padding: "1.5rem", display: "flex", gap: "1rem" }}>
                     <div style={{ width: 42, height: 42, minWidth: 42, background: "rgba(123,63,228,.12)", border: `1px solid rgba(123,63,228,.22)`, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: B.accent }}>{c.icon}</div>
-                    <div>
+                    <div className="contact-card-copy">
                       <h3 style={{ fontFamily: "'Clash Display',sans-serif", fontSize: ".9rem", fontWeight: 600, marginBottom: ".3rem" }}>{c.h}</h3>
                       <p style={{ fontSize: ".84rem", color: B.muted, marginBottom: c.btn ? ".8rem" : 0 }}>{c.t}</p>
-                      {c.btn && <a href={c.href} target="_blank" style={{ display: "inline-flex", alignItems: "center", gap: ".4rem", background: GRAD, color: "#fff", textDecoration: "none", borderRadius: 7, padding: ".45rem 1rem", fontSize: ".78rem", fontWeight: 700 }}><ExternalLink size={12} />{c.btn}</a>}
+                      {c.btn && (
+                        <a href={c.href} target="_blank" style={{ display: "inline-flex", alignItems: "center", gap: ".4rem", background: GRAD, color: "#fff", textDecoration: "none", borderRadius: 7, padding: ".45rem 1rem", fontSize: ".78rem", fontWeight: 700 }}>
+                          <ExternalLink size={12} />{c.btn}
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
             </FadeUp>
 
-            {/* Stats */}
             <FadeUp delay={.15}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".9rem", marginTop: "1.5rem" }}>
                 {[{ n: "24hr", t: "Response Time" }, { n: "50%", t: "Deposit to Start" }, { n: "9", t: "Process Steps" }, { n: "100%", t: "Remote Service" }].map(s => (
@@ -698,43 +909,146 @@ function Contact() {
             </FadeUp>
           </div>
 
-          {/* Form */}
+          {/* ── Right column: quote form ── */}
           <FadeUp delay={.1}>
-            <div style={{ background: B.card, border: `1px solid ${B.border}`, borderRadius: 18, padding: "2.2rem", position: "relative", overflow: "hidden" }}>
+            <div className="quote-form-card" style={{ background: B.card, border: `1px solid ${B.border}`, borderRadius: 18, padding: "2.2rem", position: "relative", overflow: "hidden" }}>
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: GRAD }} />
-              <h3 style={{ fontFamily: "'Clash Display',sans-serif", fontSize: "1.1rem", fontWeight: 700, marginBottom: "1.5rem", background: GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Request a Quote</h3>
-              {sent && (
-                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                  style={{ background: "rgba(123,63,228,.15)", border: `1px solid rgba(123,63,228,.35)`, borderRadius: 8, padding: ".9rem 1.2rem", marginBottom: "1.2rem", fontSize: ".85rem", color: B.accent, display: "flex", alignItems: "center", gap: ".6rem" }}>
-                  <Check size={16} /> Thank you! We'll be in touch shortly.
-                </motion.div>
-              )}
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }} className="form-row">
-                  <div><label style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted, display: "block", marginBottom: ".35rem" }}>Full Name *</label><input placeholder="Your name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
-                  <div><label style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted, display: "block", marginBottom: ".35rem" }}>Business Name</label><input placeholder="Your business" value={form.business} onChange={e => setForm({ ...form, business: e.target.value })} /></div>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }} className="form-row">
-                  <div><label style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted, display: "block", marginBottom: ".35rem" }}>Email Address *</label><input type="email" placeholder="your@email.com" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></div>
-                  <div><label style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted, display: "block", marginBottom: ".35rem" }}>Phone Number</label><input type="tel" placeholder="+27 XXX XXX XXXX" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></div>
-                </div>
-                <div><label style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted, display: "block", marginBottom: ".35rem" }}>Service Needed</label>
-                  <select value={form.service} onChange={e => setForm({ ...form, service: e.target.value })}>
-                    <option value="">Select a service...</option>
-                    {SERVICES.map(s => <option key={s.title} value={s.title}>{s.title}</option>)}
-                    <option value="Custom">Custom / Not Sure</option>
-                  </select>
-                </div>
-                <div><label style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted, display: "block", marginBottom: ".35rem" }}>Project Details</label>
-                  <textarea placeholder="Tell us about your project, goals, and any specific requirements..." value={form.details} onChange={e => setForm({ ...form, details: e.target.value })} />
-                </div>
-                <BtnPrimary onClick={(e) => handleSubmit(e)} style={{ width: "100%", justifyContent: "center" }}>Submit Request <Send size={16} /></BtnPrimary>
-              </div>
+
+              <h3 style={{ fontFamily: "'Clash Display',sans-serif", fontSize: "1.1rem", fontWeight: 700, marginBottom: "1.5rem", background: GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                Request a Quote
+              </h3>
+
+              {/* ── SUCCESS STATE ── */}
+              <AnimatePresence mode="wait">
+                {status === "success" ? (
+                  <motion.div key="success" initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+                    style={{ textAlign: "center", padding: "3rem 1rem" }}>
+                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 14 }}
+                      style={{ width: 64, height: 64, borderRadius: "50%", background: GRAD, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.2rem" }}>
+                      <Check size={30} color="#fff" strokeWidth={3} />
+                    </motion.div>
+                    <h4 style={{ fontFamily: "'Clash Display',sans-serif", fontSize: "1.2rem", fontWeight: 700, marginBottom: ".6rem" }}>Request Sent!</h4>
+                    <p style={{ fontSize: ".88rem", color: B.muted, lineHeight: 1.7, marginBottom: "1.5rem" }}>
+                      Thank you! We'll review your enquiry and get back to you within 24 hours.
+                    </p>
+                    <BtnSecondary onClick={() => setStatus("idle")}>Submit Another Request</BtnSecondary>
+                  </motion.div>
+
+                ) : (
+                  <motion.form key="form" onSubmit={handleSubmit} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "1rem" }} className="form-row">
+                      <FormField id="quote-name" label="Full Name" required error={errors.name}>
+                        <input id="quote-name" name="name" autoComplete="name" maxLength={100} required aria-invalid={!!errors.name} aria-describedby={errors.name ? "quote-name-error" : undefined} placeholder="Your name" value={form.name} onChange={set("name")} style={inputStyle("name")} />
+                      </FormField>
+                      <FormField id="quote-business" label="Business Name" error={errors.business}>
+                        <input id="quote-business" name="business" autoComplete="organization" maxLength={150} placeholder="Your business" value={form.business} onChange={set("business")} style={inputStyle("business")} />
+                      </FormField>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "1rem" }} className="form-row">
+                      <FormField id="quote-email" label="Email Address" required error={errors.email}>
+                        <input id="quote-email" name="email" autoComplete="email" maxLength={254} required aria-invalid={!!errors.email} aria-describedby={errors.email ? "quote-email-error" : undefined} type="email" placeholder="your@email.com" value={form.email} onChange={set("email")} style={inputStyle("email")} />
+                      </FormField>
+                      <FormField id="quote-phone" label="Phone Number" error={errors.phone}>
+                        <input id="quote-phone" name="phone" autoComplete="tel" maxLength={30} type="tel" placeholder="+27 XXX XXX XXXX" value={form.phone} onChange={set("phone")} style={inputStyle("phone")} />
+                      </FormField>
+                    </div>
+
+                    <FormField id="quote-service" label="Service Needed" required error={errors.service}>
+                      <select id="quote-service" name="service" required aria-invalid={!!errors.service} aria-describedby={errors.service ? "quote-service-error" : undefined} value={form.service} onChange={set("service")} style={inputStyle("service")}>
+                        <option value="">Select a service...</option>
+                        {SERVICES.map(s => <option key={s.title} value={s.title}>{s.title}</option>)}
+                        <option value="Custom">Custom / Not Sure</option>
+                      </select>
+                    </FormField>
+
+                    <FormField id="quote-details" label="Project Details" required error={errors.details}>
+                      <textarea id="quote-details" name="details" maxLength={5000} required aria-invalid={!!errors.details} aria-describedby={errors.details ? "quote-details-error" : undefined} placeholder="Tell us about your project, goals, and any specific requirements..." value={form.details} onChange={set("details")} style={{ ...inputStyle("details"), minHeight: 90, resize: "vertical" }} />
+                    </FormField>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
+                      <div style={{ fontSize: ".77rem", fontWeight: 700, color: B.muted }}>
+                        Security Verification <span style={{ color: "#FF6B8A" }}>*</span>
+                      </div>
+
+                      <Recaptcha
+                        resetKey={captchaResetKey}
+                        onVerify={(token) => {
+                          captchaTokenRef.current = token;
+                          setCaptchaError("");
+                        }}
+                        onExpire={() => {
+                          captchaTokenRef.current = "";
+                          setCaptchaError("Verification expired. Please verify again.");
+                        }}
+                        onError={() => {
+                          captchaTokenRef.current = "";
+                          setCaptchaError("Security verification failed. Please try again or refresh.");
+                        }}
+                      />
+
+                      {captchaError && (
+                        <p role="alert" style={{ fontSize: ".75rem", color: "#FF8FAA" }}>
+                          {captchaError}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Validation errors banner */}
+                    <AnimatePresence>
+                      {Object.values(errors).some(Boolean) && (
+                        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                          style={{ background: "rgba(255,107,138,.08)", border: "1px solid rgba(255,107,138,.3)", borderRadius: 8, padding: ".75rem 1rem", fontSize: ".8rem", color: "#FF8FAA", display: "flex", alignItems: "center", gap: ".5rem" }}>
+                          <X size={14} /> Please fix the highlighted fields above before submitting.
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Send failure banner */}
+                    <AnimatePresence>
+                      {status === "error" && (
+                        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                          style={{ background: "rgba(255,107,138,.08)", border: "1px solid rgba(255,107,138,.3)", borderRadius: 8, padding: ".85rem 1rem", fontSize: ".82rem", color: "#FF8FAA" }}>
+                          <div style={{ fontWeight: 700, marginBottom: ".3rem", display: "flex", alignItems: "center", gap: ".4rem" }}>
+                            <X size={14} /> Message could not be sent.
+                          </div>
+                          <div style={{ lineHeight: 1.6 }}>
+                            Please try again, or reach us directly on{" "}
+                            <a href={BUSINESS.whatsappUrl} target="_blank" style={{ color: "#25D366", fontWeight: 700, textDecoration: "none" }}>WhatsApp: {BUSINESS.phone}</a>
+                            {" "}or{" "}
+                            <a href={BUSINESS.emailUrl} style={{ color: "#B080FF", fontWeight: 700, textDecoration: "none" }}>{BUSINESS.email}</a>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <motion.button
+                      whileHover={{ opacity: .9, boxShadow: "0 10px 28px rgba(123,63,228,.4)" }}
+                      whileTap={{ scale: .97 }}
+                      type="submit"
+                      disabled={status === "submitting"}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: ".5rem", background: GRAD, color: "#fff", border: "none", borderRadius: 10, padding: ".82rem 1.8rem", fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: ".9rem", cursor: status === "submitting" ? "not-allowed" : "pointer", opacity: status === "submitting" ? .7 : 1, width: "100%", transition: "opacity .2s" }}>
+                      {status === "submitting" ? (
+                        <>
+                          <motion.span animate={{ rotate: 360 }} transition={{ duration: .8, repeat: Infinity, ease: "linear" }}
+                            style={{ display: "inline-block", width: 16, height: 16, border: "2px solid rgba(255,255,255,.3)", borderTopColor: "#fff", borderRadius: "50%" }} />
+                          Sending...
+                        </>
+                      ) : (
+                        <>{status === "error" ? "Try Again" : "Submit Request"} <Send size={16} /></>
+                      )}
+                    </motion.button>
+
+                  </motion.form>
+                )}
+              </AnimatePresence>
             </div>
           </FadeUp>
         </div>
 
-        {/* FAQ */}
+        {/* ── FAQ ── */}
         <div style={{ marginTop: "5rem" }}>
           <FadeUp><SectionLabel>FAQ</SectionLabel><SectionHeading>Frequently Asked Questions</SectionHeading></FadeUp>
           <div style={{ display: "flex", flexDirection: "column", gap: ".7rem", marginTop: "2rem", maxWidth: 800 }}>
@@ -744,7 +1058,9 @@ function Contact() {
                   <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     style={{ width: "100%", padding: "1.1rem 1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", cursor: "pointer", color: B.white, fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: ".88rem", textAlign: "left" }}>
                     {f.q}
-                    <motion.div animate={{ rotate: openFaq === i ? 180 : 0 }} style={{ color: B.accent, flexShrink: 0, marginLeft: "1rem" }}><ChevronDown size={16} /></motion.div>
+                    <motion.div animate={{ rotate: openFaq === i ? 180 : 0 }} style={{ color: B.accent, flexShrink: 0, marginLeft: "1rem" }}>
+                      <ChevronDown size={16} />
+                    </motion.div>
                   </button>
                   <AnimatePresence>
                     {openFaq === i && (
@@ -759,7 +1075,6 @@ function Contact() {
           </div>
         </div>
       </section>
-      <style>{`media(max-width:768px){.contact-grid{grid-template-columns:1fr!important}.form-row{grid-template-columns:1fr!important}}`}</style>
     </div>
   );
 }
@@ -789,7 +1104,7 @@ function CTABanner({ go, h, p, btn = "Get a Quote" }) {
         <p style={{ color: B.muted, marginBottom: "2.2rem", fontSize: ".95rem", position: "relative" }}>{p}</p>
         <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap", position: "relative" }}>
           <BtnPrimary onClick={() => go("contact")}>{btn} <ArrowRight size={16} /></BtnPrimary>
-          <BtnSecondary href="https://wa.me/27609525847"><MessageCircle size={15} /> WhatsApp Us</BtnSecondary>
+          <BtnSecondary href={BUSINESS.whatsappUrl}><MessageCircle size={15} /> WhatsApp Us</BtnSecondary>
         </div>
       </div>
     </FadeUp>
@@ -813,7 +1128,7 @@ export default function App() {
       </main>
       <Footer setPage={setPage} />
       {/* WhatsApp float */}
-      <motion.a href="https://wa.me/27609525847" target="_blank" whileHover={{ scale: 1.12, boxShadow: "0 10px 32px rgba(37,211,102,.5)" }} whileTap={{ scale: .95 }}
+      <motion.a className={page === "contact" ? "whatsapp-float contact-whatsapp-float" : "whatsapp-float"} href={BUSINESS.whatsappUrl} target="_blank" whileHover={{ scale: 1.12, boxShadow: "0 10px 32px rgba(37,211,102,.5)" }} whileTap={{ scale: .95 }}
         style={{ position: "fixed", bottom: 24, right: 24, width: 52, height: 52, background: "#25D366", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 998, color: "#fff", textDecoration: "none", boxShadow: "0 4px 20px rgba(37,211,102,.4)" }}>
         <MessageCircle size={24} fill="white" />
       </motion.a>
