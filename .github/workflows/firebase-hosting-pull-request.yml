@@ -16,9 +16,18 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
-      - run: npm ci && npm run build
+      - name: Install dependencies and build
+        env:
+          VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
+        run: |
+          if [ -z "$VITE_RECAPTCHA_SITE_KEY" ]; then
+            echo "::error::Missing VITE_RECAPTCHA_SITE_KEY"
+            exit 1
+          fi
+          npm ci
+          npm run build
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

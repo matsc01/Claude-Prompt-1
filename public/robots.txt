@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gg-legacyx-prompt1.web.app/sitemap.xml
